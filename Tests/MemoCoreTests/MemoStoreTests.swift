@@ -13,6 +13,14 @@ private final class MemoryPersistence: MemoPersistence {
 }
 
 final class MemoStoreTests {
+    @MainActor func testLanguageResolutionUsesChineseAndEnglishFallback() async {
+        expectEqual(MemoLineLanguage.resolve(preferredLanguages: ["zh-Hans-CN"]), .simplifiedChinese)
+        expectEqual(MemoLineLanguage.resolve(preferredLanguages: ["zh-Hant-TW"]), .simplifiedChinese)
+        expectEqual(MemoLineLanguage.resolve(preferredLanguages: ["en-US"]), .english)
+        expectEqual(MemoLineLanguage.resolve(preferredLanguages: ["fr-FR"]), .english)
+        expectEqual(MemoLineLanguage.resolve(preferredLanguages: []), .english)
+    }
+
     @MainActor func testChecklistAndPriorityPersistence() async {
         let disk = MemoryPersistence(), store = MemoStore(persistence: MemoryPersistence())
         let memo = Memo(text: "买牛奶\n寄快递\n准备资料", type: .todo)

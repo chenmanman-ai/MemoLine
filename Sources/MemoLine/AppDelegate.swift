@@ -34,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
         if !store.restoreAllArchived() {
-            notify("无法恢复旧归档便签", store.errorMessage ?? "数据已保留，请检查存储位置后重试。")
+            notify(tr("无法恢复旧归档便签", "Could Not Restore Archived Memos"), store.errorMessage ?? tr("数据已保留，请检查存储位置后重试。", "Your data was preserved. Check the storage location and try again."))
         }
         let host = PassiveHostingView(rootView: MemoLineView(store: store, state: line,
             edit: { [weak self] in self?.openInlineEditor($0) },
@@ -62,28 +62,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.image = Brand.statusIcon()
         item.button?.title = ""
         item.button?.imagePosition = .imageOnly
-        item.button?.setAccessibilityLabel("MemoLine 便签菜单")
+        item.button?.setAccessibilityLabel(tr("MemoLine 便签菜单", "MemoLine memo menu"))
         item.isVisible = true
-        item.button?.toolTip = "MemoLine · 留住小事"
+        item.button?.toolTip = tr("MemoLine · 留住小事", "MemoLine · Keep small things close")
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
         item.menu = menu
         reminderController.onFocusMemo = { [weak self] id in self?.focusReminder(id) }
         reminderController.onRingingChanged = { [weak self] ids in
             self?.statusItem?.button?.image = Brand.statusIcon(hasRingingReminder: !ids.isEmpty)
             self?.statusItem?.button?.toolTip = ids.isEmpty
-                ? "MemoLine · 留住小事" : "MemoLine · 有 \(ids.count) 个提醒正在响铃"
+                ? tr("MemoLine · 留住小事", "MemoLine · Keep small things close")
+                : tr("MemoLine · 有 \(ids.count) 个提醒正在响铃", "MemoLine · \(ids.count) reminder\(ids.count == 1 ? "" : "s") ringing")
         }
         reminderController.onPermissionLimited = { [weak self] message in
-            self?.notify("系统通知未开启", message)
+            self?.notify(tr("系统通知未开启", "Notifications Are Off"), message)
         }
         reminderController.start()
         newHotKey = HotKey(Shortcut(keyCode: kVK_ANSI_N, modifiers: [.control, .option], key: "n"), id: 1) { [weak self] in self?.openEditor(nil) }
         registerLineShortcut()
-        if newHotKey == nil { notify("新建便签快捷键注册失败", "⌃⌥N 可能已被其他应用使用。你仍可通过菜单栏新建便签。") }
+        if newHotKey == nil { notify(tr("新建便签快捷键注册失败", "New Memo Shortcut Unavailable"), tr("⌃⌥N 可能已被其他应用使用。你仍可通过菜单栏新建便签。", "⌃⌥N may be used by another app. You can still create a memo from the menu bar.")) }
         store.$errorMessage.removeDuplicates().receive(on: RunLoop.main).sink { [weak self] message in
             guard let self else { return }
-            self.statusItem?.button?.toolTip = message == nil ? "MemoLine · 留住小事" : "MemoLine · 保存或恢复需要处理"
-            if let message, self.editor == nil { self.notify("便签数据需要处理", message) }
+            self.statusItem?.button?.toolTip = message == nil ? tr("MemoLine · 留住小事", "MemoLine · Keep small things close") : tr("MemoLine · 保存或恢复需要处理", "MemoLine · Storage needs attention")
+            if let message, self.editor == nil { self.notify(tr("便签数据需要处理", "Memo Data Needs Attention"), message) }
         }.store(in: &cancellables)
         // Pointer tracking does not need display-refresh frequency. Ten checks per
         // second still feels immediate while cutting idle wakeups by two thirds.
@@ -248,7 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         lineHotKey = nil
         if let shortcut = Shortcut.current {
             lineHotKey = HotKey(shortcut, id: 2) { [weak self] in self?.toggleLine() }
-            if lineHotKey == nil { notify("绳子快捷键不可用", "该组合键可能已被占用，请在菜单栏更换。") }
+            if lineHotKey == nil { notify(tr("绳子快捷键不可用", "Rope Shortcut Unavailable"), tr("该组合键可能已被占用，请在菜单栏更换。", "This shortcut may already be in use. Choose another one from the menu bar.")) }
         }
     }
     private func changeShortcut() {
@@ -265,19 +266,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuDidClose(_ menu: NSMenu) { menuOpen = false }
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let newMemo = ActionMenuItem("新建便签", key: "n") { [weak self] in self?.openEditor(nil) }
+        let newMemo = ActionMenuItem(tr("新建便签", "New Memo"), key: "n") { [weak self] in self?.openEditor(nil) }
         newMemo.keyEquivalentModifierMask = [.control, .option]
         menu.addItem(newMemo)
-        menu.addItem(ActionMenuItem("新建待办便签") { [weak self] in self?.openEditor(nil, newType: .todo) })
+        menu.addItem(ActionMenuItem(tr("新建待办便签", "New To-do Memo")) { [weak self] in self?.openEditor(nil, newType: .todo) })
         menu.addItem(.separator())
-        let toggle = ActionMenuItem(line.revealed ? "隐藏便签绳" : "显示便签绳") { [weak self] in self?.toggleLine() }
+        let toggle = ActionMenuItem(line.revealed ? tr("隐藏便签绳", "Hide Memo Rope") : tr("显示便签绳", "Show Memo Rope")) { [weak self] in self?.toggleLine() }
         if let shortcut = Shortcut.current {
             toggle.keyEquivalent = shortcut.key; toggle.keyEquivalentModifierMask = shortcut.modifiers
         }
         menu.addItem(toggle)
-        let display = NSMenuItem(title: "显示方式", action: nil, keyEquivalent: "")
+        let display = NSMenuItem(title: tr("显示方式", "Display"), action: nil, keyEquivalent: "")
         let modes = NSMenu(); modes.autoenablesItems = false
-        for (title, persistent) in [("自动收起", false), ("常驻显示", true)] {
+        for (title, persistent) in [(tr("自动收起", "Auto-hide"), false), (tr("常驻显示", "Always Visible"), true)] {
             let option = ActionMenuItem(title) { [weak self] in
                 Preferences.alwaysVisible = persistent; self?.manuallyHidden = false
                 if persistent { self?.reveal() } else { self?.hide() }
@@ -286,17 +287,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             modes.addItem(option)
         }
         modes.addItem(.separator())
-        let full = ActionMenuItem("允许覆盖全屏应用") { [weak self] in
+        let full = ActionMenuItem(tr("允许覆盖全屏应用", "Show Over Full-screen Apps")) { [weak self] in
             Preferences.showOverFullScreen.toggle(); self?.configureFullScreen(); self?.hide()
         }
         full.state = Preferences.showOverFullScreen ? .on : .off; modes.addItem(full)
-        let sound = ActionMenuItem("删除音效") {
+        let sound = ActionMenuItem(tr("删除音效", "Deletion Sound")) {
             Preferences.deletionSoundEnabled.toggle()
         }
         sound.state = Preferences.deletionSoundEnabled ? .on : .off
         modes.addItem(sound)
         display.submenu = modes; menu.addItem(display)
-        let sizeItem = NSMenuItem(title: "大小", action: nil, keyEquivalent: "")
+        let sizeItem = NSMenuItem(title: tr("大小", "Size"), action: nil, keyEquivalent: "")
         let sizes = NSMenu(); sizes.autoenablesItems = false
         for size in MemoCardSize.allCases {
             let option = ActionMenuItem(size.title) { [weak self] in
@@ -309,34 +310,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             sizes.addItem(option)
         }
         sizeItem.submenu = sizes; menu.addItem(sizeItem)
-        let shortcutItem = NSMenuItem(title: "快捷键", action: nil, keyEquivalent: "")
+        let shortcutItem = NSMenuItem(title: tr("快捷键", "Shortcuts"), action: nil, keyEquivalent: "")
         let shortcuts = NSMenu(); shortcuts.autoenablesItems = false
-        let newHint = NSMenuItem(title: "新建便签：⌃⌥N", action: nil, keyEquivalent: "")
+        let newHint = NSMenuItem(title: tr("新建便签：⌃⌥N", "New Memo: ⌃⌥N"), action: nil, keyEquivalent: "")
         newHint.isEnabled = false; shortcuts.addItem(newHint)
-        shortcuts.addItem(ActionMenuItem("显示 / 隐藏：\(Shortcut.current?.display ?? "未设置")…") { [weak self] in self?.changeShortcut() })
+        shortcuts.addItem(ActionMenuItem(tr("显示 / 隐藏：\(Shortcut.current?.display ?? "未设置")…", "Show / Hide: \(Shortcut.current?.display ?? "Not Set")…")) { [weak self] in self?.changeShortcut() })
         shortcutItem.submenu = shortcuts; menu.addItem(shortcutItem)
         menu.addItem(.separator())
-        let undo = ActionMenuItem("撤销删除便签") { [weak self] in
+        let undo = ActionMenuItem(tr("撤销删除便签", "Undo Deleted Memo")) { [weak self] in
             guard let self, self.store.undoDeletion() else { return }
             self.peekUntil = Date().addingTimeInterval(3); self.manuallyHidden = false; self.reveal()
         }
         undo.isEnabled = store.canUndoDeletion; menu.addItem(undo)
         if store.errorMessage != nil {
-            menu.addItem(ActionMenuItem("查看数据错误…") { [weak self] in
+            menu.addItem(ActionMenuItem(tr("查看数据错误…", "View Data Error…")) { [weak self] in
                 guard let self, let message = self.store.errorMessage else { return }
-                self.notify("便签数据需要处理", message)
+                self.notify(tr("便签数据需要处理", "Memo Data Needs Attention"), message)
             })
         }
-        menu.addItem(ActionMenuItem("关于 MemoLine…") { [weak self] in self?.showAbout() })
+        menu.addItem(ActionMenuItem(tr("关于 MemoLine…", "About MemoLine…")) { [weak self] in self?.showAbout() })
         menu.addItem(.separator())
-        let quit = ActionMenuItem("退出 MemoLine", key: "q") { NSApp.terminate(nil) }
+        let quit = ActionMenuItem(tr("退出 MemoLine", "Quit MemoLine"), key: "q") { NSApp.terminate(nil) }
         quit.keyEquivalentModifierMask = [.command]
         menu.addItem(quit)
     }
     private func showAbout() {
-        let alert = NSAlert(); alert.messageText = "MemoLine 1.10"
-        alert.informativeText = "留住小事，腾出心思。\n原生、本地、私密的短便签。\n\n基于 Alejandro Buján 的 Tendedero 开源代码改造（MIT）。\nMemoLine 为独立衍生项目，未经原作者背书。\n原项目名称、图标及文档图片未用于本应用。"
-        alert.addButton(withTitle: "好"); alert.addButton(withTitle: "查看许可证")
+        let alert = NSAlert(); alert.messageText = "MemoLine 1.11"
+        alert.informativeText = tr("留住小事，腾出心思。\n原生、本地、私密的短便签。\n\n基于 Alejandro Buján 的 Tendedero 开源代码改造（MIT）。\nMemoLine 为独立衍生项目，未经原作者背书。\n原项目名称、图标及文档图片未用于本应用。", "Keep small things close and free your mind.\nA native, local, private memo app.\n\nBuilt from the MIT-licensed Tendedero source code by Alejandro Buján.\nMemoLine is an independent derivative and is not endorsed by the original author.\nThe original product name, icon, and documentation images are not used in this app.")
+        alert.addButton(withTitle: tr("好", "OK")); alert.addButton(withTitle: tr("查看许可证", "View License"))
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertSecondButtonReturn,
            let url = Bundle.main.url(forResource: "LICENSE", withExtension: "txt") { NSWorkspace.shared.open(url) }
@@ -350,22 +351,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func installMainMenu() {
         let main = NSMenu()
         let app = NSMenuItem(); let appMenu = NSMenu()
-        appMenu.addItem(ActionMenuItem("新建便签") { [weak self] in self?.openEditor(nil) })
-        appMenu.addItem(ActionMenuItem("新建待办便签") { [weak self] in self?.openEditor(nil, newType: .todo) })
+        appMenu.addItem(ActionMenuItem(tr("新建便签", "New Memo")) { [weak self] in self?.openEditor(nil) })
+        appMenu.addItem(ActionMenuItem(tr("新建待办便签", "New To-do Memo")) { [weak self] in self?.openEditor(nil, newType: .todo) })
         appMenu.addItem(.separator())
-        appMenu.addItem(ActionMenuItem("显示 / 隐藏便签绳") { [weak self] in self?.toggleLine() })
-        let undo = ActionMenuItem("撤销删除便签") { [weak self] in _ = self?.store.undoDeletion() }
+        appMenu.addItem(ActionMenuItem(tr("显示 / 隐藏便签绳", "Show / Hide Memo Rope")) { [weak self] in self?.toggleLine() })
+        let undo = ActionMenuItem(tr("撤销删除便签", "Undo Deleted Memo")) { [weak self] in _ = self?.store.undoDeletion() }
         undo.isEnabled = store.canUndoDeletion
         appMenu.addItem(undo)
-        let sound = ActionMenuItem("删除音效") { Preferences.deletionSoundEnabled.toggle() }
+        let sound = ActionMenuItem(tr("删除音效", "Deletion Sound")) { Preferences.deletionSoundEnabled.toggle() }
         sound.state = Preferences.deletionSoundEnabled ? .on : .off
         appMenu.addItem(sound)
         appMenu.addItem(.separator())
-        appMenu.addItem(ActionMenuItem("关于 MemoLine") { [weak self] in self?.showAbout() })
-        appMenu.addItem(ActionMenuItem("退出 MemoLine", key: "q") { NSApp.terminate(nil) })
+        appMenu.addItem(ActionMenuItem(tr("关于 MemoLine", "About MemoLine")) { [weak self] in self?.showAbout() })
+        appMenu.addItem(ActionMenuItem(tr("退出 MemoLine", "Quit MemoLine"), key: "q") { NSApp.terminate(nil) })
         app.submenu = appMenu; main.addItem(app)
-        let editItem = NSMenuItem(); let editMenu = NSMenu(title: "编辑")
-        for (name, action, key) in [("撤销", "undo:", "z"), ("剪切", "cut:", "x"), ("复制", "copy:", "c"), ("粘贴", "paste:", "v"), ("全选", "selectAll:", "a")] {
+        let editItem = NSMenuItem(); let editMenu = NSMenu(title: tr("编辑", "Edit"))
+        for (name, action, key) in [(tr("撤销", "Undo"), "undo:", "z"), (tr("剪切", "Cut"), "cut:", "x"), (tr("复制", "Copy"), "copy:", "c"), (tr("粘贴", "Paste"), "paste:", "v"), (tr("全选", "Select All"), "selectAll:", "a")] {
             editMenu.addItem(withTitle: name, action: Selector(action), keyEquivalent: key)
         }
         editItem.submenu = editMenu; main.addItem(editItem); NSApp.mainMenu = main

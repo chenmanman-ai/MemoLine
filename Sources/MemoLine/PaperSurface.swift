@@ -34,11 +34,11 @@ private enum SharedPaperTexture {
 extension MemoPriority {
     var title: String {
         switch self {
-        case .p1: "P1 紧急"
-        case .p2: "P2 高"
-        case .p3: "P3 中"
-        case .p4: "P4 低"
-        case .p5: "P5 随手记"
+        case .p1: tr("P1 紧急", "P1 Urgent")
+        case .p2: tr("P2 高", "P2 High")
+        case .p3: tr("P3 中", "P3 Medium")
+        case .p4: tr("P4 低", "P4 Low")
+        case .p5: tr("P5 随手记", "P5 Someday")
         }
     }
     var blue: Color {
@@ -61,7 +61,7 @@ struct PriorityBadge: View {
             .foregroundStyle(priority.ink)
             .padding(.horizontal, 9).padding(.vertical, 5)
             .background(priority.blue, in: RoundedRectangle(cornerRadius: 7))
-            .accessibilityLabel("优先级 \(priority.title)")
+            .accessibilityLabel(tr("优先级 \(priority.title)", "Priority \(priority.title)"))
     }
 }
 

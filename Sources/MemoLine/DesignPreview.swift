@@ -21,10 +21,10 @@ import MemoCore
         let views = descendants(root)
         views.compactMap { $0 as? NSButton }.first(where: { $0.identifier?.rawValue == "memoPin" })?.performClick(nil)
         let pickers = views.compactMap { $0 as? NSPopUpButton }
-        guard let type = pickers.first(where: { $0.itemTitles == ["短文本", "待办"] }),
-              let priority = pickers.first(where: { $0.itemTitles.contains("P1 紧急") }),
-              let reminder = pickers.first(where: { $0.itemTitles.contains("明天 09:00") }),
-              let save = views.compactMap({ $0 as? NSButton }).first(where: { $0.title == "挂上便签" }) else {
+        guard let type = pickers.first(where: { $0.itemTitles == [tr("短文本", "Text"), tr("待办", "To-do")] }),
+              let priority = pickers.first(where: { $0.itemTitles.contains(tr("P1 紧急", "P1 Urgent")) }),
+              let reminder = pickers.first(where: { $0.itemTitles.contains(tr("明天 09:00", "Tomorrow 09:00")) }),
+              let save = views.compactMap({ $0 as? NSButton }).first(where: { $0.title == tr("挂上便签", "Hang Memo") }) else {
             print("Picker titles: \(pickers.map(\.itemTitles))")
             throw NSError(domain: "Preview", code: 2, userInfo: [NSLocalizedDescriptionKey: "New card controls missing"])
         }

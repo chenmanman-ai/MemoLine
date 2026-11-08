@@ -39,9 +39,9 @@ This release is ad-hoc signed, not Developer ID signed and not notarized. State 
 
 1. Open the repository on GitHub.
 2. Select **Releases → Draft a new release**.
-3. Create tag `v1.10` from branch `main`.
-4. Use title `MemoLine 1.10`.
-5. Copy the text from `Documentation/RELEASE_NOTES_1.10.md`.
+3. Create tag `v1.11` from branch `main`.
+4. Use title `MemoLine 1.11`.
+5. Copy the text from `Documentation/RELEASE_NOTES_1.11.md`.
 6. Attach the ZIP file and `SHA256SUMS.txt` from `dist/`.
 7. Mark it as a pre-release while the application is not notarized.
 8. Publish the release.

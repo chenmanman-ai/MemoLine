@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import MemoCore
 
 // Carbon registers shortcuts without keyboard monitoring or Accessibility access.
 final class HotKey {
@@ -90,7 +91,7 @@ struct Shortcut: Equatable {
         if modifiers.contains(.option) { text += "⌥" }
         if modifiers.contains(.shift) { text += "⇧" }
         if modifiers.contains(.command) { text += "⌘" }
-        return text + (key == " " ? "空格" : key.uppercased())
+        return text + (key == " " ? tr("空格", "Space") : key.uppercased())
     }
 }
 
@@ -111,9 +112,9 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
         finish(nil)
         self.done = done
 
-        let title = NSTextField(labelWithString: "按下新的组合键")
+        let title = NSTextField(labelWithString: tr("按下新的组合键", "Press a new shortcut"))
         title.font = .systemFont(ofSize: 15, weight: .semibold)
-        let hint = NSTextField(labelWithString: "Escape 取消，Delete 停用此快捷键。")
+        let hint = NSTextField(labelWithString: tr("Escape 取消，Delete 停用此快捷键。", "Press Escape to cancel or Delete to disable this shortcut."))
         hint.font = .systemFont(ofSize: 12)
         hint.textColor = .secondaryLabelColor
         let stack = NSStackView(views: [title, hint])
@@ -122,7 +123,7 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
         stack.edgeInsets = NSEdgeInsets(top: 22, left: 28, bottom: 22, right: 28)
 
         let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "修改绳子快捷键"
+        window.title = tr("修改绳子快捷键", "Change Rope Shortcut")
         window.contentView = stack
         window.isReleasedWhenClosed = false
         window.delegate = self

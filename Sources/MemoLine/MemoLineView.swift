@@ -84,7 +84,7 @@ struct MemoLineView: View {
                 }
                 if store.canUndoDeletion {
                     Button { store.undoDeletion() } label: {
-                        Label("撤销删除", systemImage: "arrow.uturn.backward")
+                        Label(tr("撤销删除", "Undo Delete"), systemImage: "arrow.uturn.backward")
                             .font(.system(size: 12, weight: .medium))
                             .padding(.horizontal, 12).padding(.vertical, 8)
                     }
@@ -99,7 +99,7 @@ struct MemoLineView: View {
                     .zIndex(10)
                 }
                 Button(action: create) {
-                    Label(items.isEmpty ? "新建第一张便签" : "新建便签", systemImage: "plus")
+                    Label(items.isEmpty ? tr("新建第一张便签", "Create First Memo") : tr("新建便签", "New Memo"), systemImage: "plus")
                         .font(.system(size: 12, weight: .medium))
                         .padding(.horizontal, 14).padding(.vertical, 9)
                         .contentShape(Capsule())
@@ -107,8 +107,8 @@ struct MemoLineView: View {
                 .buttonStyle(.plain)
                 .background(.regularMaterial, in: Capsule())
                 .overlay(Capsule().strokeBorder(.primary.opacity(0.12), lineWidth: 0.5))
-                .help("新建便签，也可按 Control + Option + N")
-                .accessibilityLabel("新建便签")
+                .help(tr("新建便签，也可按 Control + Option + N", "Create a memo, or press Control + Option + N"))
+                .accessibilityLabel(tr("新建便签", "New Memo"))
                 .background(GeometryReader { geo in
                     Color.clear.preference(key: HitRectsKey.self,
                         value: [state.createButtonID: geo.frame(in: .named("line"))])

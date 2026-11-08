@@ -15,6 +15,11 @@ import Foundation
         let tests = MemoStoreTests()
         do {
             let before = failures
+            await tests.testLanguageResolutionUsesChineseAndEnglishFallback()
+            print("\(failures == before ? "PASS" : "FAIL") testLanguageResolutionUsesChineseAndEnglishFallback")
+        }
+        do {
+            let before = failures
             await tests.testRoundTripAllFieldsAndStableIdentity()
             print("\(failures == before ? "PASS" : "FAIL") testRoundTripAllFieldsAndStableIdentity")
         }
@@ -136,7 +141,7 @@ import Foundation
             try await tests.testLegacyChecklistMigration()
             print("\(failures == before ? "PASS" : "FAIL") 4 checklist / priority / migration tests")
         } catch { failures += 1; print("FAIL unexpected error: \(error)") }
-        print("27 tests; \(failures) failures")
+        print("28 tests; \(failures) failures")
         if failures > 0 { exit(1) }
     }
 }

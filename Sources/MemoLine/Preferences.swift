@@ -1,10 +1,15 @@
 import AppKit
+import MemoCore
 
 enum MemoCardSize: String, CaseIterable {
     case large, medium, small
 
     var title: String {
-        switch self { case .large: "大"; case .medium: "中"; case .small: "小" }
+        switch self {
+        case .large: tr("大", "Large")
+        case .medium: tr("中", "Medium")
+        case .small: tr("小", "Small")
+        }
     }
     var scale: CGFloat {
         switch self { case .large: 1.08; case .medium: 1.0; case .small: 0.78 }

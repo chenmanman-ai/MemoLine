@@ -72,10 +72,10 @@ struct HangingMemoView: View {
             .contextMenu { MemoActions(memo: memo, store: store, edit: edit, complete: complete, discard: discard) }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(accessibilityDescription)
-            .accessibilityAction(named: "停止提醒") {
+            .accessibilityAction(named: tr("停止提醒", "Stop Reminder")) {
                 if memo.reminderState == .ringing { store.acknowledgeReminder(memo.id) }
             }
-            .accessibilityAction(named: "编辑", edit)
+            .accessibilityAction(named: tr("编辑", "Edit"), edit)
             .background(GeometryReader { geo in
                 Color.clear.preference(key: HitRectsKey.self, value: [memo.id: geo.frame(in: .named("line"))])
             })
@@ -127,7 +127,7 @@ struct HangingMemoView: View {
             if memo.reminderState == .ringing {
                 RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.001))
                     .onTapGesture { store.acknowledgeReminder(memo.id) }
-                    .accessibilityLabel("停止提醒")
+                    .accessibilityLabel(tr("停止提醒", "Stop Reminder"))
                     .accessibilityAddTraits(.isButton)
             }
         }
@@ -152,8 +152,8 @@ struct HangingMemoView: View {
     }
 
     private var accessibilityDescription: String {
-        (memo.type == .todo ? "待办便签" : "文本便签")
-            + (memo.reminderState == .ringing ? "，提醒正在响铃" : "")
+        (memo.type == .todo ? tr("待办便签", "To-do memo") : tr("文本便签", "Text memo"))
+            + (memo.reminderState == .ringing ? tr("，提醒正在响铃", ", reminder ringing") : "")
     }
 
     private var cardHeader: some View {
@@ -164,7 +164,7 @@ struct HangingMemoView: View {
                 .buttonStyle(.plain)
                 .popover(isPresented: $showingPriority, arrowEdge: .top) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("优先级").font(.headline)
+                        Text(tr("优先级", "Priority")).font(.headline)
                         ForEach(MemoPriority.allCases, id: \.self) { priority in
                             Button {
                                 store.setPriority(memo.id, priority)
@@ -179,12 +179,12 @@ struct HangingMemoView: View {
                         }
                     }.padding(14).frame(width: 150)
                 }
-                .accessibilityLabel("修改优先级，当前 \(memo.priority.title)")
-                .help("修改优先级")
+                .accessibilityLabel(tr("修改优先级，当前 \(memo.priority.title)", "Change priority, currently \(memo.priority.title)"))
+                .help(tr("修改优先级", "Change Priority"))
             Spacer()
             if memo.isPinned {
                 Image(systemName: "pin.fill").font(.system(size: 12))
-                    .foregroundStyle(Color.gray).rotationEffect(.degrees(20)).accessibilityLabel("已置顶")
+                    .foregroundStyle(Color.gray).rotationEffect(.degrees(20)).accessibilityLabel(tr("已置顶", "Pinned"))
             }
         }
     }
@@ -204,7 +204,7 @@ struct HangingMemoView: View {
                                 .foregroundStyle(item.isChecked ? Color.gray : Color(red: 0.23, green: 0.40, blue: 0.60))
                         }
                         .buttonStyle(.plain).disabled(memo.status != .active)
-                        .accessibilityLabel("\(item.isChecked ? "取消完成" : "完成")：\(item.text)")
+                        .accessibilityLabel("\(item.isChecked ? tr("取消完成", "Mark Incomplete") : tr("完成", "Complete")): \(item.text)")
                         Text(item.text).font(.system(size: 14)).strikethrough(item.isChecked)
                             .foregroundStyle(Color(white: item.isChecked ? 0.44 : 0.16))
                             .fixedSize(horizontal: false, vertical: true)
@@ -217,12 +217,12 @@ struct HangingMemoView: View {
 
     private var acknowledgedActions: some View {
         HStack(spacing: 8) {
-            Button("完成", action: complete).buttonStyle(.borderless)
-            Menu("稍后提醒") {
-                Button("10 分钟后") { store.snoozeReminder(memo.id, until: ReminderDates.snooze(10)) }
-                Button("30 分钟后") { store.snoozeReminder(memo.id, until: ReminderDates.snooze(30)) }
-                Button("1 小时后") { store.snoozeReminder(memo.id, until: ReminderDates.snooze(60)) }
-                Button("明天") { store.snoozeReminder(memo.id, until: ReminderDates.tomorrow()) }
+            Button(tr("完成", "Complete"), action: complete).buttonStyle(.borderless)
+            Menu(tr("稍后提醒", "Snooze")) {
+                Button(tr("10 分钟后", "In 10 Minutes")) { store.snoozeReminder(memo.id, until: ReminderDates.snooze(10)) }
+                Button(tr("30 分钟后", "In 30 Minutes")) { store.snoozeReminder(memo.id, until: ReminderDates.snooze(30)) }
+                Button(tr("1 小时后", "In 1 Hour")) { store.snoozeReminder(memo.id, until: ReminderDates.snooze(60)) }
+                Button(tr("明天", "Tomorrow")) { store.snoozeReminder(memo.id, until: ReminderDates.tomorrow()) }
             }
             .menuStyle(.borderlessButton)
         }
@@ -241,14 +241,14 @@ struct HangingMemoView: View {
                     .foregroundStyle(Color(red: 0.72, green: 0.28, blue: 0.02))
                     .frame(width: 24, height: 24).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).accessibilityLabel("设置或修改提醒")
-            .disabled(memo.status != .active).help("设置或修改提醒")
+            .buttonStyle(.plain).accessibilityLabel(tr("设置或修改提醒", "Set or Change Reminder"))
+            .disabled(memo.status != .active).help(tr("设置或修改提醒", "Set or Change Reminder"))
             Divider().frame(height: 12)
             Button(action: discard) { Image(systemName: "trash").frame(width: 24, height: 24) }
-                .buttonStyle(.plain).help("删除便签，可撤销").accessibilityLabel("删除便签")
+                .buttonStyle(.plain).help(tr("删除便签，可撤销", "Delete memo; undo is available")).accessibilityLabel(tr("删除便签", "Delete Memo"))
             Divider().frame(height: 12)
             Button(action: edit) { Image(systemName: "pencil").frame(width: 24, height: 24) }
-                .buttonStyle(.plain).help("编辑便签").accessibilityLabel("编辑便签")
+                .buttonStyle(.plain).help(tr("编辑便签", "Edit Memo")).accessibilityLabel(tr("编辑便签", "Edit Memo"))
         }
         .font(.system(size: 13)).foregroundStyle(Color(white: 0.42))
     }

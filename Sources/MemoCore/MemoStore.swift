@@ -30,11 +30,11 @@ public enum MemoStoreError: LocalizedError {
     case invalidText, duplicateID, unsupportedVersion, recoveryRequired, missingMemo
     public var errorDescription: String? {
         switch self {
-        case .invalidText: return "便签需要包含文字，且不能超过 500 个字符。"
-        case .duplicateID: return "数据中出现重复的便签编号。"
-        case .unsupportedVersion: return "此数据由更新版本创建，请使用更新版本打开。"
-        case .recoveryRequired: return "读取失败，已停止写入以保护原文件。请先恢复数据并重新启动。"
-        case .missingMemo: return "这张便签已不存在，请重新打开列表。"
+        case .invalidText: return tr("便签需要包含文字，且不能超过 500 个字符。", "A memo must contain text and cannot exceed 500 characters.")
+        case .duplicateID: return tr("数据中出现重复的便签编号。", "The data contains duplicate memo identifiers.")
+        case .unsupportedVersion: return tr("此数据由更新版本创建，请使用更新版本打开。", "This data was created by a newer version of MemoLine. Please update the app.")
+        case .recoveryRequired: return tr("读取失败，已停止写入以保护原文件。请先恢复数据并重新启动。", "MemoLine could not read the data and stopped writing to protect the original file. Restore the data, then restart the app.")
+        case .missingMemo: return tr("这张便签已不存在，请重新打开列表。", "This memo no longer exists. Please reopen it.")
         }
     }
 }
@@ -67,7 +67,7 @@ public final class MemoStore: ObservableObject {
             }
         } catch {
             recoveryRequired = true
-            report(error, prefix: "无法读取便签。原文件已保留；请从备份恢复。")
+            report(error, prefix: tr("无法读取便签。原文件已保留；请从备份恢复。", "MemoLine could not read your memos. The original file was preserved; restore it from the backup."))
         }
     }
 
@@ -271,11 +271,11 @@ public final class MemoStore: ObservableObject {
             memos = next; deletedMemos = undo; errorMessage = nil
             return true
         } catch {
-            report(error, prefix: "保存失败，已保留此前数据。编辑窗口中的文字仍可重试保存。")
+            report(error, prefix: tr("保存失败，已保留此前数据。编辑窗口中的文字仍可重试保存。", "Save failed. Existing data was preserved, and the editor text can be saved again."))
             return false
         }
     }
-    private func report(_ error: Error, prefix: String = "操作未完成。") {
+    private func report(_ error: Error, prefix: String = tr("操作未完成。", "The operation could not be completed.")) {
         // Never log note text.
         logger.error("Memo storage operation failed: \(error.localizedDescription, privacy: .public)")
         errorMessage = prefix + "\n" + error.localizedDescription

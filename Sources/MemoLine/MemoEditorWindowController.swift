@@ -50,7 +50,7 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
         }
         super.init(window: window)
-        window.title = isNew ? "新建便签 · MemoLine" : "编辑便签 · MemoLine"
+        window.title = isNew ? tr("新建便签 · MemoLine", "New Memo · MemoLine") : tr("编辑便签 · MemoLine", "Edit Memo · MemoLine")
         window.isReleasedWhenClosed = false
         // The rope is floating; text input must be above it while editing.
         window.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
@@ -100,31 +100,31 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
             paper.topAnchor.constraint(equalTo: root.topAnchor), paper.bottomAnchor.constraint(equalTo: root.bottomAnchor),
             paper.leadingAnchor.constraint(equalTo: root.leadingAnchor), paper.trailingAnchor.constraint(equalTo: root.trailingAnchor)
         ])
-        typePicker.addItems(withTitles: ["短文本", "待办"])
+        typePicker.addItems(withTitles: [tr("短文本", "Text"), tr("待办", "To-do")])
         typePicker.selectItem(at: draft.type == .todo ? 1 : 0)
         typePicker.target = self; typePicker.action = #selector(optionsChanged)
-        typePicker.setAccessibilityLabel("便签类型")
+        typePicker.setAccessibilityLabel(tr("便签类型", "Memo type"))
         priorityPicker.addItems(withTitles: MemoPriority.allCases.map(\.title))
         priorityPicker.selectItem(at: draft.priority.rawValue - 1)
         priorityPicker.target = self; priorityPicker.action = #selector(optionsChanged)
-        priorityPicker.setAccessibilityLabel("便签优先级")
+        priorityPicker.setAccessibilityLabel(tr("便签优先级", "Memo priority"))
         pinButton.setButtonType(.toggle)
         pinButton.bezelStyle = .texturedRounded
-        pinButton.image = NSImage(systemSymbolName: "pin.fill", accessibilityDescription: "置顶")
+        pinButton.image = NSImage(systemSymbolName: "pin.fill", accessibilityDescription: tr("置顶", "Pin"))
         pinButton.imagePosition = .imageOnly
         pinButton.title = ""
         pinButton.state = draft.isPinned ? .on : .off
         pinButton.target = self; pinButton.action = #selector(pinChanged)
-        pinButton.toolTip = "置顶便签"
-        pinButton.setAccessibilityLabel("置顶便签")
+        pinButton.toolTip = tr("置顶便签", "Pin Memo")
+        pinButton.setAccessibilityLabel(tr("置顶便签", "Pin Memo"))
         pinButton.identifier = NSUserInterfaceItemIdentifier("memoPin")
         let header = NSStackView(views: [priorityPicker, NSView(), typePicker, pinButton])
         header.spacing = 4
         configureReminderPicker()
         reminderPicker.target = self; reminderPicker.action = #selector(reminderChanged)
-        reminderPicker.setAccessibilityLabel("设置或取消提醒")
+        reminderPicker.setAccessibilityLabel(tr("设置或取消提醒", "Set or Cancel Reminder"))
         reminderPicker.font = .systemFont(ofSize: 11)
-        inputHint.stringValue = draft.type == .todo ? "每行一项 · Return 换行" : "在这里写下想法…"
+        inputHint.stringValue = draft.type == .todo ? tr("每行一项 · Return 换行", "One item per line · Return for a new line") : tr("在这里写下想法…", "Write something here…")
         inputHint.font = .systemFont(ofSize: 10); inputHint.textColor = .darkGray
         let scroll = NSScrollView(); scroll.hasVerticalScroller = true
         scroll.drawsBackground = false
@@ -138,14 +138,14 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
         textView.isVerticallyResizable = true; textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]; textView.textContainer?.widthTracksTextView = true
         textView.string = draft.text; textView.delegate = self
-        textView.setAccessibilityLabel("卡片内编辑正文，最多 500 字；待办每行一项")
+        textView.setAccessibilityLabel(tr("卡片内编辑正文，最多 500 字；待办每行一项", "Edit memo text, up to 500 characters; one to-do per line"))
         scroll.documentView = textView
         counter.font = .monospacedDigitSystemFont(ofSize: 10, weight: .regular)
         feedback.font = .systemFont(ofSize: 10); feedback.textColor = .darkGray
-        feedback.stringValue = isNew ? "⌘↩ 挂上便签 · Esc 取消" : "⌘↩ 或 Esc 结束编辑"
-        let done = NSButton(title: isNew ? "挂上便签" : "完成", target: self, action: #selector(finish))
+        feedback.stringValue = isNew ? tr("⌘↩ 挂上便签 · Esc 取消", "⌘↩ Hang Memo · Esc Cancel") : tr("⌘↩ 或 Esc 结束编辑", "⌘↩ or Esc to Finish Editing")
+        let done = NSButton(title: isNew ? tr("挂上便签", "Hang Memo") : tr("完成", "Done"), target: self, action: #selector(finish))
         done.bezelStyle = .rounded
-        let cancel = NSButton(title: isNew ? "取消" : "关闭", target: self, action: #selector(closeEditor))
+        let cancel = NSButton(title: isNew ? tr("取消", "Cancel") : tr("关闭", "Close"), target: self, action: #selector(closeEditor))
         cancel.bezelStyle = .rounded
         let footer = NSStackView(views: [counter, NSView(), cancel, done])
         footer.spacing = 4
@@ -174,17 +174,17 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
     }
     private func buildContent(_ window: NSWindow) {
         let root = NSView(); window.contentView = root
-        typePicker.addItems(withTitles: ["短文本", "待办"])
+        typePicker.addItems(withTitles: [tr("短文本", "Text"), tr("待办", "To-do")])
         typePicker.selectItem(at: draft.type == .todo ? 1 : 0)
         typePicker.target = self; typePicker.action = #selector(optionsChanged)
-        typePicker.setAccessibilityLabel("便签类型")
+        typePicker.setAccessibilityLabel(tr("便签类型", "Memo type"))
         priorityPicker.addItems(withTitles: MemoPriority.allCases.map(\.title))
         priorityPicker.selectItem(at: draft.priority.rawValue - 1)
         priorityPicker.target = self; priorityPicker.action = #selector(optionsChanged)
-        priorityPicker.setAccessibilityLabel("便签优先级")
+        priorityPicker.setAccessibilityLabel(tr("便签优先级", "Memo priority"))
         configureReminderPicker()
         reminderPicker.target = self; reminderPicker.action = #selector(reminderChanged)
-        reminderPicker.setAccessibilityLabel("设置提醒")
+        reminderPicker.setAccessibilityLabel(tr("设置提醒", "Set Reminder"))
         let top = NSStackView(views: [typePicker, priorityPicker, reminderPicker]); top.spacing = 12
         inputHint.font = .systemFont(ofSize: 11)
         inputHint.textColor = .secondaryLabelColor
@@ -201,13 +201,13 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
         textView.string = draft.text; textView.delegate = self
-        textView.setAccessibilityLabel("便签正文，最多 500 个字符")
+        textView.setAccessibilityLabel(tr("便签正文，最多 500 个字符", "Memo text, up to 500 characters"))
         scroll.documentView = textView
         counter.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         feedback.font = .systemFont(ofSize: 11); feedback.textColor = .secondaryLabelColor
-        let save = NSButton(title: isNew ? "挂到绳子上  ⌘↩" : "完成  ⌘↩", target: self, action: #selector(finish))
+        let save = NSButton(title: isNew ? tr("挂到绳子上  ⌘↩", "Hang on Rope  ⌘↩") : tr("完成  ⌘↩", "Done  ⌘↩"), target: self, action: #selector(finish))
         save.bezelStyle = .rounded
-        let cancel = NSButton(title: isNew ? "取消" : "关闭", target: self, action: #selector(closeEditor))
+        let cancel = NSButton(title: isNew ? tr("取消", "Cancel") : tr("关闭", "Close"), target: self, action: #selector(closeEditor))
         let bottom = NSStackView(views: [counter, NSView(), cancel, save]); bottom.spacing = 8
         for view in [top, inputHint, scroll, feedback, bottom] { view.translatesAutoresizingMaskIntoConstraints = false; root.addSubview(view) }
         NSLayoutConstraint.activate([
@@ -223,7 +223,7 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
             bottom.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -16)
         ])
         updateCounter()
-        feedback.stringValue = isNew ? "⌘ Return 保存 · Escape 取消" : "修改后自动保存 · Escape 关闭"
+        feedback.stringValue = isNew ? tr("⌘ Return 保存 · Escape 取消", "⌘ Return to Save · Escape to Cancel") : tr("修改后自动保存 · Escape 关闭", "Changes Save Automatically · Escape to Close")
     }
     func textDidChange(_ notification: Notification) { changed() }
     @objc private func optionsChanged() { updateInputHint(); changed() }
@@ -231,19 +231,19 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
         if isNew { draft.isPinned = pinButton.state == .on }
         else if !store.togglePin(draft.id) {
             pinButton.state = store.memo(draft.id)?.isPinned == true ? .on : .off
-            feedback.stringValue = store.errorMessage ?? "置顶未保存，请重试。"
+            feedback.stringValue = store.errorMessage ?? tr("置顶未保存，请重试。", "Pin change was not saved. Please try again.")
             feedback.textColor = .systemRed
         }
     }
     private func updateInputHint() {
         if inline {
             inputHint.stringValue = typePicker.indexOfSelectedItem == 1
-                ? "每行一项 · Return 换行" : "直接输入 · 自动保存"
+                ? tr("每行一项 · Return 换行", "One item per line · Return for a new line") : tr("直接输入 · 自动保存", "Type directly · Saves automatically")
             return
         }
         inputHint.stringValue = typePicker.indexOfSelectedItem == 1
-            ? "每行一个待办，按 Return 添加下一项；保存后可逐项勾选。"
-            : "记录想法或小事；可切换为待办清单。"
+            ? tr("每行一个待办，按 Return 添加下一项；保存后可逐项勾选。", "Enter one to-do per line. Press Return for the next item, then check items off after saving.")
+            : tr("记录想法或小事；可切换为待办清单。", "Capture a thought or small task, or switch to a to-do list.")
     }
     @objc private func reminderChanged() {
         choosingReminder = true
@@ -264,9 +264,9 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
     private func configureReminderPicker() {
         let memo = (isNew ? draft : store.memo(draft.id)) ?? draft
         reminderPicker.removeAllItems()
-        reminderPicker.addItem(withTitle: ReminderDates.label(for: memo).map { "提醒：\($0)" } ?? "设置提醒")
-        reminderPicker.addItems(withTitles: ["今天稍后", "明天 09:00", "选择日期和时间…"])
-        if memo.reminderState != .none { reminderPicker.addItem(withTitle: "取消提醒") }
+        reminderPicker.addItem(withTitle: ReminderDates.label(for: memo).map { tr("提醒：\($0)", "Reminder: \($0)") } ?? tr("设置提醒", "Set Reminder"))
+        reminderPicker.addItems(withTitles: [tr("今天稍后", "Later Today"), tr("明天 09:00", "Tomorrow 09:00"), tr("选择日期和时间…", "Choose Date and Time…")])
+        if memo.reminderState != .none { reminderPicker.addItem(withTitle: tr("取消提醒", "Cancel Reminder")) }
         reminderPicker.selectItem(at: 0)
     }
     private func applyReminder(_ date: Date?) {
@@ -280,14 +280,14 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
         } else {
             _ = store.cancelReminder(draft.id)
         }
-        feedback.stringValue = date.map { "提醒已设为 \($0.formatted(date: .abbreviated, time: .shortened))" }
-            ?? "提醒已取消"
+        feedback.stringValue = date.map { tr("提醒已设为 \($0.formatted(date: .abbreviated, time: .shortened))", "Reminder set for \($0.formatted(date: .abbreviated, time: .shortened))") }
+            ?? tr("提醒已取消", "Reminder canceled")
         feedback.textColor = .secondaryLabelColor
     }
     private func changed() {
         updateCounter(); saveTimer?.invalidate()
         if !isNew && !textView.hasMarkedText() {
-            feedback.stringValue = "正在保存…"
+            feedback.stringValue = tr("正在保存…", "Saving…")
             saveTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self, !self.textView.hasMarkedText() else { return }
@@ -304,7 +304,7 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
         saveTimer?.invalidate()
         guard !textView.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               textView.string.count <= Memo.characterLimit else {
-            feedback.stringValue = "尚未保存：请输入 1–500 个字符。"; feedback.textColor = .systemRed
+            feedback.stringValue = tr("尚未保存：请输入 1–500 个字符。", "Not saved: enter between 1 and 500 characters."); feedback.textColor = .systemRed
             return false
         }
         draft.text = textView.string
@@ -312,8 +312,8 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
         draft.priority = MemoPriority(rawValue: priorityPicker.indexOfSelectedItem + 1) ?? .p3
         let ok = isNew ? store.create(draft) : store.edit(draft.id, text: draft.text, type: draft.type,
                                                         color: draft.color, priority: draft.priority)
-        if ok { isNew = false; feedback.stringValue = "已保存到此 Mac"; feedback.textColor = .secondaryLabelColor }
-        else { feedback.stringValue = store.errorMessage ?? "保存失败，请重试。"; feedback.textColor = .systemRed }
+        if ok { isNew = false; feedback.stringValue = tr("已保存到此 Mac", "Saved on this Mac"); feedback.textColor = .secondaryLabelColor }
+        else { feedback.stringValue = store.errorMessage ?? tr("保存失败，请重试。", "Save failed. Please try again."); feedback.textColor = .systemRed }
         return ok
     }
     @objc private func finish() {
@@ -332,16 +332,16 @@ final class MemoEditorWindowController: NSWindowController, NSWindowDelegate, NS
         if forceClose { return true }
         if !isNew {
             if store.memo(draft.id) == nil {
-                let alert = NSAlert(); alert.messageText = "此便签已在其他窗口删除"
-                alert.informativeText = "编辑窗口中的文字尚未保存。可继续编辑并复制文字，或关闭此窗口。"
-                alert.addButton(withTitle: "继续编辑"); alert.addButton(withTitle: "关闭窗口")
+                let alert = NSAlert(); alert.messageText = tr("此便签已在其他窗口删除", "This memo was deleted in another window")
+                alert.informativeText = tr("编辑窗口中的文字尚未保存。可继续编辑并复制文字，或关闭此窗口。", "The text in this editor has not been saved. Continue editing and copy it, or close this window.")
+                alert.addButton(withTitle: tr("继续编辑", "Keep Editing")); alert.addButton(withTitle: tr("关闭窗口", "Close Window"))
                 return alert.runModal() == .alertSecondButtonReturn
             }
             return persist()
         }
         if textView.string.isEmpty { return true }
-        let alert = NSAlert(); alert.messageText = "放弃未保存的新便签？"
-        alert.addButton(withTitle: "继续编辑"); alert.addButton(withTitle: "放弃")
+        let alert = NSAlert(); alert.messageText = tr("放弃未保存的新便签？", "Discard this unsaved memo?")
+        alert.addButton(withTitle: tr("继续编辑", "Keep Editing")); alert.addButton(withTitle: tr("放弃", "Discard"))
         return alert.runModal() == .alertSecondButtonReturn
     }
     func prepareToQuit() -> Bool {

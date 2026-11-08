@@ -109,9 +109,9 @@ final class ReminderController: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private func registerCategory() {
-        let stop = UNNotificationAction(identifier: Self.stopAction, title: "停止提醒")
-        let snooze = UNNotificationAction(identifier: Self.snoozeAction, title: "10 分钟后提醒")
-        let complete = UNNotificationAction(identifier: Self.completeAction, title: "标记完成")
+        let stop = UNNotificationAction(identifier: Self.stopAction, title: tr("停止提醒", "Stop Reminder"))
+        let snooze = UNNotificationAction(identifier: Self.snoozeAction, title: tr("10 分钟后提醒", "Remind in 10 Minutes"))
+        let complete = UNNotificationAction(identifier: Self.completeAction, title: tr("标记完成", "Mark Complete"))
         let category = UNNotificationCategory(identifier: Self.category,
             actions: [stop, snooze, complete], intentIdentifiers: [])
         center.setNotificationCategories([category])
@@ -126,14 +126,14 @@ final class ReminderController: NSObject, UNUserNotificationCenterDelegate {
                     Task { @MainActor in
                         if !granted {
                             self.onPermissionLimited?(error?.localizedDescription
-                                ?? "通知权限未开启。MemoLine 仍会在应用运行时响铃。")
+                                ?? tr("通知权限未开启。MemoLine 仍会在应用运行时响铃。", "Notifications are disabled. MemoLine will still ring while the app is running."))
                         }
                         self.reconcileNotifications()
                     }
                 }
             case .denied:
                 Task { @MainActor in
-                    self.onPermissionLimited?("通知权限已被拒绝。MemoLine 只能在应用运行时提醒；可在系统设置的“通知”中开启。")
+                    self.onPermissionLimited?(tr("通知权限已被拒绝。MemoLine 只能在应用运行时提醒；可在系统设置的“通知”中开启。", "Notification permission was denied. MemoLine can only remind you while it is running. Enable notifications in System Settings."))
                     self.reconcileNotifications()
                 }
             default:
@@ -172,7 +172,9 @@ final class ReminderController: NSObject, UNUserNotificationCenterDelegate {
         let content = UNMutableNotificationContent()
         let oneLine = memo.text.replacingOccurrences(of: "\n", with: " ")
         content.title = String(oneLine.prefix(60))
-        content.body = memo.type == .todo ? "这个待办已经到期。" : "这张便签的提醒时间到了。"
+        content.body = memo.type == .todo
+            ? tr("这个待办已经到期。", "This to-do is due.")
+            : tr("这张便签的提醒时间到了。", "It is time for this memo.")
         content.sound = .default
         content.categoryIdentifier = Self.category
         content.userInfo = ["memoID": memo.id.uuidString]
