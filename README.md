@@ -10,7 +10,7 @@ No account, no cloud, and no tracking. Your memos stay on your Mac.
 
 ## 30-second Demo
 
-[![Watch the 30-second MemoLine demo](Documentation/memoline-demo-cover.png)](https://github.com/chenmanman-ai/MemoLine/issues/1)
+[![Watch the 30-second MemoLine demo](Documentation/memoline-demo-cover.png)](https://github.com/user-attachments/assets/0e38bbce-d4c8-4288-82d9-b235851cf0bc)
 
 Click the cover above to watch the demo in GitHub's video player.
 
